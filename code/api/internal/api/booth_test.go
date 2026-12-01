@@ -22,6 +22,10 @@ func TestBoothInputValidate(t *testing.T) {
 		{"answer blank", BoothInput{Question: valid.Question, AcceptedAnswers: []string{"yes", " \t"}, Flag: valid.Flag, Presentation: valid.Presentation}, false},
 		{"flag", BoothInput{Question: valid.Question, AcceptedAnswers: valid.AcceptedAnswers, Presentation: valid.Presentation}, false},
 		{"presentation", BoothInput{Question: valid.Question, AcceptedAnswers: valid.AcceptedAnswers, Flag: valid.Flag}, false},
+		{"flag with trailing newline", BoothInput{Question: valid.Question, AcceptedAnswers: valid.AcceptedAnswers, Flag: "CTF{yes}\n", Presentation: valid.Presentation}, false},
+		{"presentation with leading space", BoothInput{Question: valid.Question, AcceptedAnswers: valid.AcceptedAnswers, Flag: valid.Flag, Presentation: " flag"}, false},
+		{"question with trailing space", BoothInput{Question: "Question ", AcceptedAnswers: valid.AcceptedAnswers, Flag: valid.Flag, Presentation: valid.Presentation}, false},
+		{"answers keep inner whitespace", BoothInput{Question: valid.Question, AcceptedAnswers: []string{" Yes "}, Flag: valid.Flag, Presentation: valid.Presentation}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -37,10 +37,12 @@ type BoothInput struct {
 	Presentation    string   `json:"presentation"`
 }
 
-// Validate checks the booth fields without changing their raw values.
+// Validate checks the booth fields. Question, flag and presentation must be
+// non-blank and have no leading or trailing whitespace, so a pasted flag
+// never reaches participants with a stray newline.
 func (b BoothInput) Validate() error {
-	if strings.TrimSpace(b.Question) == "" {
-		return fmt.Errorf("%w: question is empty", ErrInvalid)
+	if err := checkTrimmed("question", b.Question); err != nil {
+		return err
 	}
 	if len(b.AcceptedAnswers) == 0 {
 		return fmt.Errorf("%w: acceptedAnswers is empty", ErrInvalid)
@@ -50,11 +52,19 @@ func (b BoothInput) Validate() error {
 			return fmt.Errorf("%w: acceptedAnswers[%d] is empty", ErrInvalid, i)
 		}
 	}
-	if strings.TrimSpace(b.Flag) == "" {
-		return fmt.Errorf("%w: flag is empty", ErrInvalid)
+	if err := checkTrimmed("flag", b.Flag); err != nil {
+		return err
 	}
-	if strings.TrimSpace(b.Presentation) == "" {
-		return fmt.Errorf("%w: presentation is empty", ErrInvalid)
+	return checkTrimmed("presentation", b.Presentation)
+}
+
+func checkTrimmed(field, value string) error {
+	trimmed := strings.TrimSpace(value)
+	if trimmed == "" {
+		return fmt.Errorf("%w: %s is empty", ErrInvalid, field)
+	}
+	if trimmed != value {
+		return fmt.Errorf("%w: %s has leading or trailing whitespace", ErrInvalid, field)
 	}
 	return nil
 }
