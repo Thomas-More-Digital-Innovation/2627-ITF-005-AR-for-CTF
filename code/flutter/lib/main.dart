@@ -1,3 +1,4 @@
+import 'package:ar_ctf/core/theme/app_theme.dart';
 import 'package:ar_ctf/features/scan/presentation/screens/scan_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,10 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(title: 'AR CTF', home: ScanScreen());
+    return MaterialApp(
+      title: 'AR CTF',
+      theme: appTheme,
+      home: const ScanScreen(),
+    );
   }
 }
