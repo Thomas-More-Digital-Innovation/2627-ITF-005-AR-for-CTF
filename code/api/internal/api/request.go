@@ -6,8 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"mime"
-	"net/http"
 	"regexp"
 )
 
@@ -24,13 +22,10 @@ func ValidDeviceID(id string) bool {
 	return deviceIDPattern.MatchString(id)
 }
 
-// DecodeJSON reads one JSON value, rejecting oversized bodies and unknown fields.
-func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
-	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil || mediaType != "application/json" {
-		return fmt.Errorf("%w: Content-Type must be application/json", ErrInvalid)
-	}
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, MaxBodyBytes))
+// DecodeJSON reads one JSON value, rejecting unknown fields and trailing data.
+// Callers limit the body size with MaxBodyBytes.
+func DecodeJSON(r io.Reader, dst any) error {
+	decoder := json.NewDecoder(r)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(dst); err != nil {
 		return fmt.Errorf("%w: %v", ErrInvalid, err)
