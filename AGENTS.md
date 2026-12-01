@@ -77,7 +77,7 @@ Not used, do not introduce: Unity, Vuforia, Firebase, Cloud Anchors / VPS, BLE b
 
 ### Backend
 
-- Owns events and booths (scan token, question, accepted answers, flag, presentation). One question per booth.
+- Owns the booths of one event per deployment (scan token, question, accepted answers, flag, presentation). One question per booth. Contract: [documents/spec/002-api.md](documents/spec/002-api.md).
 - Accepted answers and flags never leave the API, except a booth's flag after a correct answer.
 - Answer check: normalise (trim, lowercase, collapse whitespace, strip diacritics), then exact or Levenshtein match (≤1 up to 8 characters, ≤2 longer) against the accepted answers. Optional staff override code from configuration.
 - Rate limit: 3 answer attempts per minute per device ID across all booths, in memory; `429` with `Retry-After`.
