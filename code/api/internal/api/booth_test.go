@@ -2,9 +2,11 @@ package api
 
 import (
 	"encoding/json"
-	"errors"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestBoothInputValidate(t *testing.T) {
@@ -24,9 +26,11 @@ func TestBoothInputValidate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := tt.input.Validate()
-			if (err == nil) != tt.ok || (err != nil && !errors.Is(err, ErrInvalid)) {
-				t.Fatalf("Validate() = %v, want valid=%v", err, tt.ok)
+			if tt.ok {
+				assert.NoError(t, err)
+				return
 			}
+			assert.ErrorIs(t, err, ErrInvalid)
 		})
 	}
 }
@@ -47,19 +51,29 @@ func TestAnswerRequestValidate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := tt.request.Validate()
-			if (err == nil) != tt.ok || (err != nil && !errors.Is(err, ErrInvalid)) {
-				t.Fatalf("Validate() = %v, want valid=%v", err, tt.ok)
+			if tt.ok {
+				assert.NoError(t, err)
+				return
 			}
+			assert.ErrorIs(t, err, ErrInvalid)
 		})
 	}
 }
 
-func TestAnswerResponseFlagOmitted(t *testing.T) {
-	data, err := json.Marshal(AnswerResponse{Correct: false})
-	if err != nil {
-		t.Fatal(err)
+func TestAnswerResponseJSON(t *testing.T) {
+	tests := []struct {
+		name     string
+		response AnswerResponse
+		want     string
+	}{
+		{"wrong omits flag", AnswerResponse{Correct: false}, `{"correct":false}`},
+		{"correct has flag", AnswerResponse{Correct: true, Flag: "CTF{yes}"}, `{"correct":true,"flag":"CTF{yes}"}`},
 	}
-	if string(data) != `{"correct":false}` {
-		t.Fatalf("response = %s", data)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data, err := json.Marshal(tt.response)
+			require.NoError(t, err)
+			assert.JSONEq(t, tt.want, string(data))
+		})
 	}
 }

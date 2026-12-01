@@ -3,50 +3,42 @@ package api
 import (
 	"encoding/base64"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestNewToken(t *testing.T) {
 	first, err := NewToken()
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	second, err := NewToken()
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	for _, token := range []string{first, second} {
 		raw, err := base64.RawURLEncoding.DecodeString(token)
-		if err != nil || len(raw) != 16 || len(token) != 22 {
-			t.Fatalf("invalid scan token %q: %v", token, err)
-		}
+		require.NoError(t, err)
+		assert.Len(t, raw, 16)
+		assert.Len(t, token, 22)
 	}
-	if first == second {
-		t.Fatal("random tokens repeated")
-	}
+	assert.NotEqual(t, first, second)
 }
 
 func TestHashTokenAndPayload(t *testing.T) {
-	const token = "abc"
-	if got := HashToken(token); got != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" {
-		t.Fatalf("HashToken = %q", got)
-	}
-	if got := Payload(token); got != "arctf://b/abc" {
-		t.Fatalf("Payload = %q", got)
-	}
+	assert.Equal(t, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", HashToken("abc"))
+	assert.Equal(t, "arctf://b/abc", Payload("abc"))
 }
 
 func TestTokenEqual(t *testing.T) {
 	for _, tt := range []struct {
-		a, b string
-		want bool
+		name, a, b string
+		want       bool
 	}{
-		{"same", "same", true},
-		{"same", "diff", false},
-		{"same", "short", false},
-		{"", "", true},
+		{"same", "same", "same", true},
+		{"different", "same", "diff", false},
+		{"different length", "same", "short", false},
+		{"both empty", "", "", true},
 	} {
-		if got := TokenEqual(tt.a, tt.b); got != tt.want {
-			t.Fatalf("TokenEqual(%q, %q) = %v", tt.a, tt.b, got)
-		}
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, TokenEqual(tt.a, tt.b))
+		})
 	}
 }
