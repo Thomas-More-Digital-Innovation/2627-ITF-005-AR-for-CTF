@@ -88,6 +88,7 @@ This works indoors, needs no venue scanning or cloud service, runs on every phon
 
 - The barrier is the conversation at the booth: the answer comes from the booth staff, and the flag only from the API after a correct answer.
 - When the detector provides a pose, the question can only be opened while the code is tracked and stable (see 3.1, step 4).
+- An answer request carries the scan token, so a booth can only be answered after its code was scanned. The API stores the plain token to hand out QR payloads; the hash-only rule applies to the app (3.2). Contract in [SPEC-002](002-api.md).
 - A photographed QR code shows the question, not the answer. This is accepted.
 - A CTFd flag is the same for every participant and can be shared after it is obtained. The app cannot prevent this; it is accepted.
 
@@ -155,9 +156,8 @@ A marker-AR spike is demonstrated at the meeting.
              │ REST
 ┌────────────▼─────────────┐
 │ Go API (net/http, sqlc)  │
-│  events, booths, answer  │
-│  check, rate limit,      │
-│  QR/PDF                  │
+│  booths, answer check,   │
+│  rate limit              │
 └────────────┬─────────────┘
        ┌─────▼────┐
        │PostgreSQL│
@@ -168,7 +168,7 @@ CTFd: separate, no connection. Participants submit flags there themselves.
 
 ### 4.1 Data model
 
-- **Event**: a set of booths. The API serves the active event; the app fetches its data at start and caches it.
+- **Event**: one deployment serves one event, so there is no event entity. The app fetches the booths at start and caches them.
 - **Booth**: scan token, question, accepted answers (one or more), flag, presentation. One question per booth.
 
 Only the hash of the scan token and the question and presentation are sent to participants. Accepted answers and flags never leave the API except the flag after a correct answer.
@@ -261,7 +261,7 @@ Presentation is a field on the booth, so new presentations need no schema change
 
 | Role | Capabilities |
 | --- | --- |
-| Coach / admin | Create events and booths (question, accepted answers, flag, presentation), generate and export printable QR sheets |
+| Coach / admin | Create booths (question, accepted answers, flag, presentation), get each booth's QR payload and render printable QR sheets |
 | Participant | Scan QR codes through the AR view, open a booth's question, submit an answer, view and copy obtained flags |
 
 Coach endpoints require authentication. Participant endpoints are anonymous and identified only by the device ID.
