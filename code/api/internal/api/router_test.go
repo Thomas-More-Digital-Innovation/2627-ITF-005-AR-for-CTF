@@ -10,17 +10,19 @@ import (
 
 func TestRouterCatchAll(t *testing.T) {
 	for _, tt := range []struct {
-		name, path, secret, authorization string
-		status                            int
-		code                              ErrorCode
+		name, method, path, secret, authorization string
+		status                                    int
+		code                                      ErrorCode
 	}{
-		{"unknown path", "/unknown", "secret", "", 404, NotFound},
-		{"admin absent", "/admin/booths", "", "Bearer secret", 404, NotFound},
-		{"admin unauthorized", "/admin/unknown", "secret", "", 401, Unauthorized},
-		{"admin unknown", "/admin/unknown", "secret", "Bearer secret", 404, NotFound},
+		{"unknown path", http.MethodGet, "/unknown", "secret", "", 404, NotFound},
+		{"wrong method", http.MethodPost, "/booths", "secret", "", 404, NotFound},
+		{"admin absent", http.MethodGet, "/admin/booths", "", "Bearer secret", 404, NotFound},
+		{"admin unauthorized", http.MethodGet, "/admin/unknown", "secret", "", 401, Unauthorized},
+		{"admin unknown", http.MethodGet, "/admin/unknown", "secret", "Bearer secret", 404, NotFound},
+		{"admin wrong method", http.MethodPatch, "/admin/booths", "secret", "Bearer secret", 404, NotFound},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodGet, tt.path, nil)
+			req := httptest.NewRequest(tt.method, tt.path, nil)
 			req.Header.Set("Authorization", tt.authorization)
 			rec := httptest.NewRecorder()
 			NewRouter(fakeStore{}, tt.secret).ServeHTTP(rec, req)

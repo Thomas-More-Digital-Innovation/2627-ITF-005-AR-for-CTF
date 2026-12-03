@@ -1,7 +1,6 @@
 # SPEC-003: API Router
 
 Status: draft
-Amends: 002
 
 Builds on [SPEC-002](002-api.md), the contract this router serves. The stack rules (plain `net/http`, middleware as `func(http.Handler) http.Handler`) come from the [Technical Direction](../technical-direction.md) and `AGENTS.md`.
 
@@ -40,7 +39,7 @@ func NewRouter(store Store, adminSecret string) http.Handler
 - Admin routes are registered on a separate inner mux with full paths (`GET /admin/booths`). That mux is mounted on `/admin/` behind the admin auth middleware, and only when `adminSecret != ""`. Without auth nothing under `/admin/` resolves, so routes cannot be probed. With no secret, `/admin/...` falls through to the catch-all 404 (SPEC-002 4.2 "not mounted").
 - Catch-all `/` writes `WriteError(w, NotFound)`, so unknown paths get the JSON body. The inner admin mux needs the same catch-all for authenticated requests to unknown admin paths.
 - The recovery middleware wraps the whole router. It logs the panic value and writes `Internal`. Without it, `net/http` drops the connection without a response.
-- **405 stays plain text** from `ServeMux`. A JSON 405 would need a `ResponseWriter` wrapper or a pre-match with `mux.Handler(r)`, which isn't worth it for requests the clients never send. This amends SPEC-002 §2, which says every 4xx has the JSON body.
+- **No 405.** The catch-all `/` matches every method, so a wrong method on a known path (`POST /booths`) gets the JSON 404 instead of `ServeMux`'s plain-text 405. Every error stays JSON, as SPEC-002 §2 requires, at the cost of a less precise status for requests the clients never send.
 
 ### Store
 
