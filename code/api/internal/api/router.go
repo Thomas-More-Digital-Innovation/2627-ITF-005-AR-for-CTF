@@ -15,6 +15,7 @@ func NewRouter(store Store, adminSecret string) http.Handler {
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		WriteError(w, NotFound)
 	})
+	mux.Handle("GET /booths", requireDeviceID(http.HandlerFunc(listParticipantBooths(store))))
 	if adminSecret != "" {
 		admin := http.NewServeMux()
 		admin.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
@@ -22,7 +23,6 @@ func NewRouter(store Store, adminSecret string) http.Handler {
 		})
 		mux.Handle("/admin/", adminAuth(adminSecret)(admin))
 	}
-	_ = store
 	return recoverPanic(mux)
 }
 
