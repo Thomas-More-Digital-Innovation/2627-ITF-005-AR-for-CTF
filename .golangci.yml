@@ -1,0 +1,54 @@
+version: "2"
+run:
+  timeout: 5m
+  allow-parallel-runners: true
+linters:
+  default: none
+  enable:
+    - govet
+    - gosec
+    - goconst
+    - unused
+    - revive
+    - staticcheck
+    - errcheck
+    - gocritic
+    - ineffassign
+    - dupl
+    - gocognit
+    - nestif
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - dupl
+          - goconst
+          - gocognit
+          - nestif
+      - path: docs.go
+        linters:
+          - revive
+
+  settings:
+    gocognit:
+      min-complexity: 15
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments: [{ max: 300, skipComments: true, skipBlankLines: true }]
+        - name: exported
+        - name: package-comments
+        - name: early-return
+        - name: redundant-import-alias
+        - name: use-any
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gofmt
+  settings:
+    gofmt:
+      simplify: true
