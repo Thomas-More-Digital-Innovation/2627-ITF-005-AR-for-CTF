@@ -1,6 +1,6 @@
 # SPEC-004: Go CI
 
-Status: draft
+Status: done (#14)
 
 Follows the pattern of `.github/workflows/ci-flutter.yml`. The quality gate it enforces is in `AGENTS.md`.
 
