@@ -3,9 +3,9 @@ import 'package:ar_ctf/features/scan/presentation/view_models/scan_view_model.da
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Draws the flag of spec 3.1 step 6 on every tracked code: a shadow lying
-/// on the paper and a flag standing upright on the screen, its foot on the
-/// code's centre.
+/// Draws the flag of the technical direction, "Recommended: marker-based AR"
+/// step 6, on every tracked code: a shadow lying on the paper and a flag
+/// standing upright on the screen, its foot on the code's centre.
 ///
 /// why: codes seen but not yet tracked get a thin outline, to tell missed
 /// detections apart from codes the tracking filter still holds back.

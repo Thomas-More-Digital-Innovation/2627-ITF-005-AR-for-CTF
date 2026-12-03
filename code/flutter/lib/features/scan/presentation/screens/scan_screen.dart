@@ -13,7 +13,8 @@ class ScanScreen extends ConsumerWidget {
       body: MobileScanner(
         controller: ref.watch(scanViewModelProvider.notifier).controller,
         // ponytail: shows the raw error; replace with the explicit permission
-        // and "no camera" flows (spec 3.5) when the scan screen is designed
+        // and "no camera" flows (technical direction, "Device support") when
+        // the scan screen is designed
         errorBuilder: (context, error) => Center(
           child: Text(
             error.errorDetails?.message ?? error.errorCode.message,

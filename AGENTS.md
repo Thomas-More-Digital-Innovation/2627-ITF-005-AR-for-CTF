@@ -2,7 +2,7 @@
 
 AR-assisted Capture The Flag app for Bsides Limburg, meant to make participants engage with the booths. Each booth has a printed QR code. Participants scan it, a flag appears on the code in AR, and tapping it shows a question. The booth staff tell them the answer; the participant types it in and the API returns a CTFd flag, which the participant submits on CTFd themselves. The app has no link with CTFd.
 
-Source of truth for decisions and their rationale: [documents/spec/001-technical-direction.md](documents/spec/001-technical-direction.md). Original brief: [documents/files/ITF-005 AR for CTF.md](documents/files/ITF-005%20AR%20for%20CTF.md). If a change contradicts the spec, stop and ask; if a decision changes, update the spec in the same change.
+Source of truth for decisions and their rationale: [documents/technical-direction.md](documents/technical-direction.md), a living document. Original brief: [documents/files/ITF-005 AR for CTF.md](documents/files/ITF-005%20AR%20for%20CTF.md). If a change contradicts it, stop and ask; if a decision changes, update it in the same change.
 
 ## Repository layout
 
@@ -51,7 +51,7 @@ All code must be formatted and pass linting before a change is done. No exceptio
 | Mobile app | Flutter, Android first. iOS later (no Mac available; keep the code iOS-ready) |
 | Architecture | MVVM with Riverpod, code generation style |
 | Detection | `BoothDetector` interface: booth sightings with an optional pose. AR approaches are implementations behind it |
-| AR approach | **Recommendation, pending the client** (spec 3.1, 3.7): marker-based AR without an AR SDK, entirely in Dart (`mobile_scanner` corners, homography, `CustomPainter`). Do not add an AR plugin or native AR code without asking |
+| AR approach | **Recommendation, pending the client** (technical direction: [Recommended: marker-based AR](documents/technical-direction.md#recommended-marker-based-ar), [Options for the client meeting](documents/technical-direction.md#options-for-the-client-meeting)): marker-based AR without an AR SDK, entirely in Dart (`mobile_scanner` corners, homography, `CustomPainter`). Do not add an AR plugin or native AR code without asking |
 | Backend | Go API on `net/http` (`ServeMux` method and path patterns, middleware as `func(http.Handler) http.Handler`) with PostgreSQL. No router framework (no Gin, chi, Echo) |
 | Database access | `sqlc` on `pgx/v5`; migrations with `goose` (SQL files, embedded, run at startup). No ORM |
 | Answer check | In the API: normalisation + fuzzy match against accepted answers, optional staff override code. No AI model |
@@ -66,7 +66,7 @@ Not used, do not introduce: Unity, Vuforia, Firebase, Cloud Anchors / VPS, BLE b
 ### Flutter app
 
 - Layers: View (widgets) → ViewModel (Riverpod notifiers) → Repository → data sources (REST client, local cache, `BoothDetector`). Widgets never call data sources directly.
-- Feature-first layout (spec 5.1): `lib/features/<feature>/data/{models,repositories}` and `lib/features/<feature>/presentation/{view_models,screens,widgets}`; cross-feature code in `lib/core/`. Features never import each other. Models carry pure derived values and transforms as methods; logic that processes state over time sits in the view model file as top-level pure functions, tested without Riverpod. Widgets only use view model providers.
+- Feature-first layout (technical direction: [Pattern](documents/technical-direction.md#pattern)): `lib/features/<feature>/data/{models,repositories}` and `lib/features/<feature>/presentation/{view_models,screens,widgets}`; cross-feature code in `lib/core/`. Features never import each other. Models carry pure derived values and transforms as methods; logic that processes state over time sits in the view model file as top-level pure functions, tested without Riverpod. Widgets only use view model providers.
 - Riverpod with code generation: `flutter_riverpod`, `riverpod_annotation`, `riverpod_generator`, `build_runner`. Use `@riverpod` annotations, not hand-written providers.
 - Booth detection is accessed only through the `BoothDetector` interface (commands: `start`, `stop`; event stream: `sighted(BoothSighting)`, `lost(boothRef)`, `error`; `BoothSighting` = `boothRef` + scan token + optional pose). Implementations are swapped with a Riverpod provider override.
 - ViewModels must work without a pose. The pose-less QR detector is the fallback for phones that cannot run the chosen AR approach.

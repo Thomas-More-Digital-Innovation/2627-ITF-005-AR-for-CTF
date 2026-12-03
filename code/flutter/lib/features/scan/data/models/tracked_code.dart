@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
-/// A QR code seen by the camera, with the tracking hysteresis of spec 3.1
-/// step 4: tracked after [hitsToTrack] detections, lost after [lostAfter]
-/// without one.
+/// A QR code seen by the camera, with the tracking hysteresis of the
+/// technical direction, "Recommended: marker-based AR" step 4: tracked after
+/// [hitsToTrack] detections, lost after [lostAfter] without one.
 @immutable
 class TrackedCode {
   const new({
@@ -51,7 +51,8 @@ class TrackedCode {
   /// with [BoxFit.cover], centred.
   ///
   /// why: `Barcode.scaleCorners` stretches both axes independently, which is
-  /// wrong for a cover-fitted preview (spec 3.1 step 2).
+  /// wrong for a cover-fitted preview (technical direction, "Recommended:
+  /// marker-based AR" step 2).
   List<Offset> cornersIn(Size viewSize) {
     final scale = math.max(
       viewSize.width / imageSize.width,
@@ -65,7 +66,8 @@ class TrackedCode {
   }
 
   /// Projective map from the unit square onto the corners in a view of
-  /// [viewSize] (spec 3.1 step 5), embedded in a [Matrix4] for `Transform`.
+  /// [viewSize] (technical direction, "Recommended: marker-based AR" step 5),
+  /// embedded in a [Matrix4] for `Transform`.
   /// Null when the corners are degenerate.
   ///
   /// how: closed-form square-to-quad mapping (Heckbert, "Fundamentals of
