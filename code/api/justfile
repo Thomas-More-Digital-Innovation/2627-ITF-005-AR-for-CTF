@@ -25,4 +25,4 @@ lint:
 
 # Format code
 fmt:
-    gofmt -w .
+    gofmt -s -w .
