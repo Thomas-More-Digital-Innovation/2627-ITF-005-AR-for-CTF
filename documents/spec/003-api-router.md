@@ -1,6 +1,7 @@
 # SPEC-003: API Router
 
 Status: draft
+Amends: 002
 
 Builds on [SPEC-002](002-api.md), the contract this router serves. The stack rules (plain `net/http`, middleware as `func(http.Handler) http.Handler`) come from the [Technical Direction](../technical-direction.md) and `AGENTS.md`.
 
@@ -18,7 +19,6 @@ In scope:
 - `GET/POST /admin/booths`, `PUT/DELETE /admin/booths/{id}`.
 - Middleware: panic recovery, device ID check, admin auth.
 - A JSON catch-all 404.
-- Amending SPEC-002 §2 for 405 responses.
 
 Non-goals (do not do these here):
 
@@ -40,7 +40,7 @@ func NewRouter(store Store, adminSecret string) http.Handler
 - Admin routes are registered on a separate inner mux with full paths (`GET /admin/booths`). That mux is mounted on `/admin/` behind the admin auth middleware, and only when `adminSecret != ""`. Without auth nothing under `/admin/` resolves, so routes cannot be probed. With no secret, `/admin/...` falls through to the catch-all 404 (SPEC-002 4.2 "not mounted").
 - Catch-all `/` writes `WriteError(w, NotFound)`, so unknown paths get the JSON body. The inner admin mux needs the same catch-all for authenticated requests to unknown admin paths.
 - The recovery middleware wraps the whole router. It logs the panic value and writes `Internal`. Without it, `net/http` drops the connection without a response.
-- **405 stays plain text** from `ServeMux`. A JSON 405 would need a `ResponseWriter` wrapper or a pre-match with `mux.Handler(r)`, which isn't worth it for requests the clients never send. SPEC-002 §2 gets one line saying so.
+- **405 stays plain text** from `ServeMux`. A JSON 405 would need a `ResponseWriter` wrapper or a pre-match with `mux.Handler(r)`, which isn't worth it for requests the clients never send. This amends SPEC-002 §2, which says every 4xx has the JSON body.
 
 ### Store
 
@@ -96,13 +96,12 @@ type Store interface {
 
 ## Plan
 
-One commit per step, Conventional Commits with the `api` or `002` scope. All files are in `code/api/internal/api/` unless a path says otherwise. Keep each file under 300 lines.
+One commit per step, Conventional Commits with the `api` scope. All files are in `code/api/internal/api/` unless a path says otherwise. Keep each file under 300 lines.
 
-1. `spec(002): note plain-text 405 from the router`: add the 405 line to `documents/spec/002-api.md` §2.
-2. `feat(api): add booth store interface`: `store.go` with `ErrNotFound`, `Booth`, `Store`, `Participant()`, `Admin()`. Add the mapping tests to `booth_test.go` or a new `store_test.go`.
-3. `feat(api): add router and middleware`: `router.go` with `NewRouter`, the catch-alls, recovery, device ID, admin auth, `writeJSON`, plus `router_test.go`. Put the fake `Store` in a `_test.go` file shared by the handler tests.
-4. `feat(api): serve participant booth list`: `participant.go` (`GET /booths`), plus `participant_test.go`.
-5. `feat(api): add admin booth endpoints`: `admin.go` (list, create, update, delete), plus `admin_test.go`.
+1. `feat(api): add booth store interface`: `store.go` with `ErrNotFound`, `Booth`, `Store`, `Participant()`, `Admin()`. Add the mapping tests to `booth_test.go` or a new `store_test.go`.
+2. `feat(api): add router and middleware`: `router.go` with `NewRouter`, the catch-alls, recovery, device ID, admin auth, `writeJSON`, plus `router_test.go`. Put the fake `Store` in a `_test.go` file shared by the handler tests.
+3. `feat(api): serve participant booth list`: `participant.go` (`GET /booths`), plus `participant_test.go`.
+4. `feat(api): add admin booth endpoints`: `admin.go` (list, create, update, delete), plus `admin_test.go`.
 
 Before each commit: `just api fmt`, `just api lint` (zero findings), `just api test`.
 
