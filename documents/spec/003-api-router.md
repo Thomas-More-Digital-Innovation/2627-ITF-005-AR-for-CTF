@@ -1,7 +1,6 @@
 # SPEC-003: API Router
 
 Status: draft
-Amends: 002
 
 Builds on [SPEC-002](002-api.md), the contract this router serves. The stack rules (plain `net/http`, middleware as `func(http.Handler) http.Handler`) come from the [Technical Direction](../technical-direction.md) and `AGENTS.md`.
 
@@ -38,9 +37,10 @@ func NewRouter(store Store, adminSecret string) http.Handler
 
 - Participant routes are wrapped in the device ID middleware individually. Admin routes are not, so they need no `X-Device-ID`.
 - Admin routes are registered on a separate inner mux with full paths (`GET /admin/booths`). That mux is mounted on `/admin/` behind the admin auth middleware, and only when `adminSecret != ""`. Without auth nothing under `/admin/` resolves, so routes cannot be probed. With no secret, `/admin/...` falls through to the catch-all 404 (SPEC-002 4.2 "not mounted").
+- `/admin` without a trailing slash is mounted on the same authenticated handler. Otherwise `ServeMux` answers it with a redirect to `/admin/` before auth runs, which tells anyone whether admin is mounted.
 - Catch-all `/` writes `WriteError(w, NotFound)`, so unknown paths get the JSON body. The inner admin mux needs the same catch-all for authenticated requests to unknown admin paths.
 - The recovery middleware wraps the whole router. It logs the panic value and writes `Internal`. Without it, `net/http` drops the connection without a response.
-- **405 stays plain text** from `ServeMux`. A JSON 405 would need a `ResponseWriter` wrapper or a pre-match with `mux.Handler(r)`, which isn't worth it for requests the clients never send. This amends SPEC-002 §2, which says every 4xx has the JSON body.
+- **No 405.** The catch-all `/` matches every method, so a wrong method on a known path (`POST /booths`) gets the JSON 404 instead of `ServeMux`'s plain-text 405. Every error stays JSON, as SPEC-002 §2 requires, at the cost of a less precise status for requests the clients never send.
 
 ### Store
 
@@ -77,7 +77,7 @@ type Store interface {
 - `{id}`: `strconv.ParseInt`. A non-numeric or non-positive id is `NotFound`, not `InvalidRequest`. To the client it is an unknown booth, and SPEC-002's error table stays unchanged.
 - Admin handler order: auth → id → body → store.
 - `POST /admin/booths` generates the token with `NewToken`. A token collision on the unique constraint returns `Internal` without a retry; at 128 bits a collision is not a realistic case.
-- Success bodies are written by one `writeJSON(w, status, v)` helper. Lists encode as `[]`, never `null`, and so do `acceptedAnswers`.
+- Success bodies are written by `writeJSON(w, status, v)`. `GET /booths` encodes its body once for the `ETag` and writes those exact bytes with `writeJSONBody(w, status, body)`, so the `ETag` is the hash of the body sent (SPEC-002 2.1). Lists encode as `[]`, never `null`, and so do `acceptedAnswers`.
 - `GET /booths` marshals the body first, sets `ETag: ETag(body)`, and returns `304` with no body if any comma-separated entry of `If-None-Match` equals the tag or is `*`.
 
 ### Middleware
