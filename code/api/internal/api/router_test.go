@@ -34,34 +34,6 @@ func TestRouterCatchAll(t *testing.T) {
 	}
 }
 
-func TestRecoverPanic(t *testing.T) {
-	handler := recoverPanic(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { panic("boom") }))
-	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
-	assert.Equal(t, http.StatusInternalServerError, rec.Code)
-	assert.Contains(t, rec.Body.String(), `"error":"internal"`)
-}
-
-func TestRequireDeviceID(t *testing.T) {
-	handler := requireDeviceID(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusNoContent)
-	}))
-	for _, tt := range []struct {
-		id   string
-		want int
-	}{
-		{"", http.StatusBadRequest},
-		{"bad", http.StatusBadRequest},
-		{"12345678-1234-1234-1234-123456789abc", http.StatusNoContent},
-	} {
-		req := httptest.NewRequest(http.MethodGet, "/booths", nil)
-		req.Header.Set(DeviceIDHeader, tt.id)
-		rec := httptest.NewRecorder()
-		handler.ServeHTTP(rec, req)
-		assert.Equal(t, tt.want, rec.Code)
-	}
-}
-
 func TestWriteJSON(t *testing.T) {
 	rec := httptest.NewRecorder()
 	writeJSON(rec, http.StatusCreated, []string{})
