@@ -18,6 +18,10 @@ func NewRouter(store Store, adminSecret string) http.Handler {
 	mux.Handle("GET /booths", requireDeviceID(http.HandlerFunc(listParticipantBooths(store))))
 	if adminSecret != "" {
 		admin := http.NewServeMux()
+		admin.HandleFunc("GET /admin/booths", listAdminBooths(store))
+		admin.HandleFunc("POST /admin/booths", createAdminBooth(store))
+		admin.HandleFunc("PUT /admin/booths/{id}", updateAdminBooth(store))
+		admin.HandleFunc("DELETE /admin/booths/{id}", deleteAdminBooth(store))
 		admin.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 			WriteError(w, NotFound)
 		})
