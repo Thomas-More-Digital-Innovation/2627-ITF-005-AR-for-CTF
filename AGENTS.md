@@ -32,6 +32,9 @@ Run from the repo root. `just` lists everything.
 
 Each module also works on its own from its directory (`cd code/api && just run`).
 
+For API integration tests, start PostgreSQL with `docker compose -f code/docker-compose.yml up -d --wait postgres`.
+Then run `cd code/api && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/arctf?sslmode=disable just test`.
+
 ## Quality gate
 
 All code must be formatted and pass linting before a change is done. No exceptions for generated-looking or "temporary" code.
