@@ -75,7 +75,13 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 		WriteError(w, Internal)
 		return
 	}
+	writeJSONBody(w, status, body)
+}
+
+// writeJSONBody writes already encoded JSON unchanged, so an ETag computed
+// over body matches the bytes sent.
+func writeJSONBody(w http.ResponseWriter, status int, body []byte) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_, _ = w.Write(append(body, '\n'))
+	_, _ = w.Write(body)
 }

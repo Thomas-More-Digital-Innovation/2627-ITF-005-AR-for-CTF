@@ -35,7 +35,7 @@ func TestParticipantBooths(t *testing.T) {
 	require.Len(t, body, 1)
 	assert.Equal(t, map[string]any{"id": float64(1), "tokenHash": "hash", "question": "Question", "presentation": "flag"}, body[0])
 	tag := first.Header().Get("ETag")
-	assert.NotEmpty(t, tag)
+	assert.Equal(t, ETag(first.Body.Bytes()), tag)
 	assert.Equal(t, tag, participantRequest(router, "").Header().Get("ETag"))
 	for _, match := range []string{tag, `"other", ` + tag + `, "else"`, "*"} {
 		rec := participantRequest(router, match)

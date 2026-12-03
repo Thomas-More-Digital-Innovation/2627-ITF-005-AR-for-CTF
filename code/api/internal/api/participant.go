@@ -34,6 +34,6 @@ func listParticipantBooths(store Store) http.HandlerFunc {
 				return
 			}
 		}
-		writeJSON(w, http.StatusOK, items)
+		writeJSONBody(w, http.StatusOK, body)
 	}
 }
