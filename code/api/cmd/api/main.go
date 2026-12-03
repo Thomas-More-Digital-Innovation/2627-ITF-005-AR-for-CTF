@@ -2,29 +2,62 @@
 package main
 
 import (
-	"encoding/json"
+	"context"
+	"database/sql"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	_ "github.com/jackc/pgx/v5/stdlib"
+
+	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/api"
+	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/config"
+	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/migrations"
+	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/store"
 )
 
 const (
-	addr              = ":8000"
 	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 10 * time.Second
+	writeTimeout      = 10 * time.Second
+	idleTimeout       = 60 * time.Second
 )
 
-func newMux() *http.ServeMux {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(map[string]string{"message": "Hello World"}); err != nil {
-			log.Printf("encode response: %v", err)
-		}
-	})
-	return mux
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
 }
 
-func main() {
-	srv := &http.Server{Addr: addr, Handler: newMux(), ReadHeaderTimeout: readHeaderTimeout}
-	log.Fatal(srv.ListenAndServe())
+func run() error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("load config: %w", err)
+	}
+	ctx := context.Background()
+	conn, err := sql.Open("pgx", cfg.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("open migration database: %w", err)
+	}
+	if err := migrations.Up(ctx, conn); err != nil {
+		_ = conn.Close()
+		return err
+	}
+	if err := conn.Close(); err != nil {
+		return fmt.Errorf("close migration database: %w", err)
+	}
+	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("open booth database: %w", err)
+	}
+	defer pool.Close()
+	srv := &http.Server{
+		Addr: cfg.Addr, Handler: api.NewRouter(store.New(pool), cfg.AdminSecret),
+		ReadHeaderTimeout: readHeaderTimeout, ReadTimeout: readTimeout,
+		WriteTimeout: writeTimeout, IdleTimeout: idleTimeout,
+	}
+	return fmt.Errorf("serve API: %w", srv.ListenAndServe())
 }
