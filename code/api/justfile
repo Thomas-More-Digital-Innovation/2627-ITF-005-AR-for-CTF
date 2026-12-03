@@ -20,9 +20,8 @@ test:
 
 # Lint and vet code
 lint:
-    go vet ./...
     golangci-lint run
 
 # Format code
 fmt:
-    gofmt -w .
+    gofmt -s -w .

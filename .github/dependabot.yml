@@ -1,0 +1,69 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: gomod
+    directory: /code/api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(api)
+    groups:
+      go-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pub
+    directory: /code/flutter
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(flutter)
+    groups:
+      # why: the riverpod packages must move together
+      riverpod:
+        patterns: ["*riverpod*"]
+      dart-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: /code/flutter/android
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(flutter)
+    groups:
+      # why: the Android Gradle plugin, Kotlin and the wrapper must stay compatible
+      android-build:
+        patterns: ["*"]
+    ignore:
+      # why: versioned by the Flutter SDK, not by Maven
+      - dependency-name: "dev.flutter.*"
