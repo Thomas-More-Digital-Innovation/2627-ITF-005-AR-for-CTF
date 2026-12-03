@@ -10,9 +10,7 @@ import (
 func listAdminBooths(store Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		booths, err := store.ListBooths(r.Context())
-		if err != nil {
-			log.Printf("list admin booths: %v", err)
-			WriteError(w, Internal)
+		if writeStoreError(w, "list admin booths", err) {
 			return
 		}
 		items := make([]AdminBooth, 0, len(booths))
@@ -36,9 +34,7 @@ func createAdminBooth(store Store) http.HandlerFunc {
 			return
 		}
 		booth, err := store.CreateBooth(r.Context(), token, in)
-		if err != nil {
-			log.Printf("create booth: %v", err)
-			WriteError(w, Internal)
+		if writeStoreError(w, "create booth", err) {
 			return
 		}
 		writeJSON(w, http.StatusCreated, booth.Admin())

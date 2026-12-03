@@ -10,9 +10,7 @@ import (
 func listParticipantBooths(store Store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		booths, err := store.ListBooths(r.Context())
-		if err != nil {
-			log.Printf("list booths: %v", err)
-			WriteError(w, Internal)
+		if writeStoreError(w, "list booths", err) {
 			return
 		}
 		items := make([]ParticipantBooth, 0, len(booths))
