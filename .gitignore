@@ -1,1 +1,6 @@
 .vscode/flutter-color-scheme.code-snippets
+.env
+.env.*
+!.env.example
+code/api/coverage.out
+code/api/unit-tests.xml
