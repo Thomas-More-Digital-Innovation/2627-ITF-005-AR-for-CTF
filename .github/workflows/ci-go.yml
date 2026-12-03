@@ -1,0 +1,31 @@
+name: Go CI Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "code/api/**"
+      - ".golangci.yml"
+      - ".github/workflows/ci-go.yml"
+      - "!**.md"
+  pull_request:
+    branches: ["**"]
+    paths: *paths
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+      actions: read # coverage report reads the base branch's artifacts
+      pull-requests: write # coverage PR comment
+      statuses: write # coverage status
+    uses: dotactions/go/.github/workflows/ci.yml@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+    with:
+      working-directory: code/api
