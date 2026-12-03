@@ -8,9 +8,11 @@ Source of truth for decisions and their rationale: [documents/technical-directio
 
 ```txt
 code/
-├── flutter/             Flutter app (package `ar_ctf`)
-├── api/                 Go API, `net/http` standard library
-└── docker-compose.yml   API + PostgreSQL (CTFd is hosted separately, not connected)
+├── flutter/                 Flutter app (package `ar_ctf`)
+├── api/                     Go API, `net/http` standard library, with `Dockerfile` (prod) and `Dockerfile.dev`
+├── docker-compose.yml       Production: compiled API + PostgreSQL (CTFd is hosted separately, not connected)
+├── docker-compose.dev.yml   Development: API in watch mode + PostgreSQL
+└── .env.example             Compose variables (copy to `code/.env`)
 documents/
 ├── spec/                Numbered specs: NNN-short-name.md
 └── files/               Briefs and other project documents
@@ -30,9 +32,11 @@ Run from the repo root. `just` lists everything.
 | Run | `just flutter run [debug\|profile\|release]` | `just api run` |
 | Environment | `just flutter devices`, `just flutter doctor` | |
 
+Run the whole stack from `code/`: `docker compose -f docker-compose.dev.yml up` (development, watch mode) or `docker compose up -d` (production, needs `POSTGRES_PASSWORD`; runbook in the technical direction, "Deployment").
+
 Each module also works on its own from its directory (`cd code/api && just run`).
 
-For API integration tests, start PostgreSQL with `docker compose -f code/docker-compose.yml up -d --wait postgres`.
+For API integration tests, start PostgreSQL with `docker compose -f code/docker-compose.dev.yml up -d --wait postgres`.
 Then run `cd code/api && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/arctf?sslmode=disable just test`.
 
 ## Quality gate

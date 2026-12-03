@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths: &paths
       - "code/api/**"
+      - "code/docker-compose*.yml"
       - ".golangci.yml"
       - ".github/workflows/ci-go.yml"
       - "!**.md"
@@ -68,3 +69,16 @@ jobs:
       - uses: dotactions/go/test@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
         with:
           working-directory: code/api
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build code/api
+      - run: docker compose -f code/docker-compose.dev.yml config -q
+      - run: docker compose -f code/docker-compose.yml config -q
+        env:
+          POSTGRES_PASSWORD: ci-dummy

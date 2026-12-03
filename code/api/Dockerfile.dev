@@ -1,0 +1,6 @@
+FROM golang:1.27
+RUN GOBIN=/usr/local/bin go install github.com/air-verse/air@v1.67.4 \
+ && mkdir /cache && chmod 777 /cache
+ENV GOMODCACHE=/cache/mod GOCACHE=/cache/build GOFLAGS=-buildvcs=false
+WORKDIR /app
+CMD ["air", "-c", ".air.toml"]

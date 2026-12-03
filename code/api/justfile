@@ -6,6 +6,10 @@ set fallback
 default:
     @just --list
 
+# Run api in dev mode
+dev:
+    docker compose -f ../docker-compose.dev.yml up --build
+
 # Download dependencies
 sync:
     go mod download

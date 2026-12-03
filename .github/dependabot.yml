@@ -67,3 +67,27 @@ updates:
     ignore:
       # why: versioned by the Flutter SDK, not by Maven
       - dependency-name: "dev.flutter.*"
+
+  - package-ecosystem: docker
+    directory: /code/api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(api)
+
+  - package-ecosystem: docker-compose
+    directory: /code
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore

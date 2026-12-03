@@ -270,6 +270,19 @@ Coach endpoints require authentication. Participant endpoints are anonymous and 
 
 One `docker-compose` setup: the Go API and PostgreSQL. On event day it runs on a laptop at the venue. CTFd is hosted separately and is not part of this setup. For now the API address is configured in the app.
 
+Two compose files in `code/` (run compose from there; variables come from `code/.env`, see `code/.env.example`):
+
+- `docker-compose.dev.yml` (development): PostgreSQL on `127.0.0.1:5432` and the API in watch mode (`air`, `code/api/Dockerfile.dev`) with the source bind-mounted, so teammates without a Go toolchain get live reload. The API is published on all interfaces so a phone on the same network can reach it.
+- `docker-compose.yml` (production, standalone; the default file, so a plain `docker compose` command is production): the compiled static binary in a distroless non-root image (`code/api/Dockerfile`), PostgreSQL with no published port and data in the named volume `pgdata` mounted at `/var/lib/postgresql` (mounting `.../data` silently loses data on recreate). `POSTGRES_PASSWORD` is required.
+
+TLS: none. The API is served over plain HTTP on the venue network, which exposes answers, flags and, while it is set, the admin secret. Accepted: the stakes are CTF points, and admin routes are mounted only during setup. How the app finds the server stays an open point (see Out of scope).
+
+Event-day runbook:
+
+1. While online: `docker compose build` and `pull`. At the venue: `up -d --no-build`; the venue network may have no internet.
+2. Set `ADMIN_SECRET` only while booths are being set up. Before the event, unset it and recreate the `api` container (`up -d --force-recreate api`), so the admin routes are not mounted.
+3. Back up after the last booth change, because a lost volume invalidates every printed QR code (the scan tokens exist only in the database): `docker compose exec -T postgres pg_dump -U postgres arctf > booths-$(date +%F).sql`. Restore into an empty volume with `psql`.
+
 ## Risks
 
 | Risk | Mitigation |
