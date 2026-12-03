@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: arctf
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata_dev:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d arctf"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/arctf?sslmode=disable
+      ADMIN_SECRET: ${ADMIN_SECRET:-}
+      STAFF_OVERRIDE_CODE: ${STAFF_OVERRIDE_CODE:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app
+      - go_cache:/cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata_dev:
+  go_cache:
