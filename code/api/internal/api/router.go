@@ -25,7 +25,11 @@ func NewRouter(store Store, adminSecret string) http.Handler {
 		admin.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 			WriteError(w, NotFound)
 		})
-		mux.Handle("/admin/", adminAuth(adminSecret)(admin))
+		authed := adminAuth(adminSecret)(admin)
+		mux.Handle("/admin/", authed)
+		// why: without it ServeMux redirects /admin to /admin/ before auth,
+		// which tells anyone that admin routes are mounted
+		mux.Handle("/admin", authed)
 	}
 	return recoverPanic(mux)
 }

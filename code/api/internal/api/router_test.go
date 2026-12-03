@@ -18,6 +18,8 @@ func TestRouterCatchAll(t *testing.T) {
 		{"wrong method", http.MethodPost, "/booths", "secret", "", 404, NotFound},
 		{"admin absent", http.MethodGet, "/admin/booths", "", "Bearer secret", 404, NotFound},
 		{"admin unauthorized", http.MethodGet, "/admin/unknown", "secret", "", 401, Unauthorized},
+		{"admin root unauthorized", http.MethodGet, "/admin", "secret", "", 401, Unauthorized},
+		{"admin root", http.MethodGet, "/admin", "secret", "Bearer secret", 404, NotFound},
 		{"admin unknown", http.MethodGet, "/admin/unknown", "secret", "Bearer secret", 404, NotFound},
 		{"admin wrong method", http.MethodPatch, "/admin/booths", "secret", "Bearer secret", 404, NotFound},
 	} {
