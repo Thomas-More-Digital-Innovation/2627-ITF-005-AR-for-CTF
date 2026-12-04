@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   cd:
-    uses: dotactions/flutter/.github/workflows/cd.yml@0c1be7aed443c07e2ca95b7de7e15279b9a33440 # v0.4.0
+    uses: dotactions/flutter/.github/workflows/cd.yml@e71668d22ecbf7226725cd46dba0f7b56db25980 # v0.4.1
     permissions:
       contents: write
     with:
