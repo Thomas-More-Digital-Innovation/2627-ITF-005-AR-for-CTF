@@ -58,6 +58,27 @@ func (q *Queries) DeleteBooth(ctx context.Context, id int64) (int64, error) {
 	return result.RowsAffected(), nil
 }
 
+const getBooth = `-- name: GetBooth :one
+SELECT id, token, token_hash, question, accepted_answers, flag, presentation, created_at, updated_at FROM booths WHERE id = $1
+`
+
+func (q *Queries) GetBooth(ctx context.Context, id int64) (Booth, error) {
+	row := q.db.QueryRow(ctx, getBooth, id)
+	var i Booth
+	err := row.Scan(
+		&i.ID,
+		&i.Token,
+		&i.TokenHash,
+		&i.Question,
+		&i.AcceptedAnswers,
+		&i.Flag,
+		&i.Presentation,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listBooths = `-- name: ListBooths :many
 SELECT id, token, token_hash, question, accepted_answers, flag, presentation, created_at, updated_at FROM booths ORDER BY id
 `

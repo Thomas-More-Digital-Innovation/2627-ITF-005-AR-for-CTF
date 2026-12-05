@@ -4,6 +4,7 @@ import "context"
 
 type fakeStore struct {
 	list   func(context.Context) ([]Booth, error)
+	get    func(context.Context, int64) (Booth, error)
 	create func(context.Context, string, BoothInput) (Booth, error)
 	update func(context.Context, int64, BoothInput) (Booth, error)
 	delete func(context.Context, int64) error
@@ -14,6 +15,13 @@ func (s fakeStore) ListBooths(ctx context.Context) ([]Booth, error) {
 		return s.list(ctx)
 	}
 	return nil, nil
+}
+
+func (s fakeStore) GetBooth(ctx context.Context, id int64) (Booth, error) {
+	if s.get != nil {
+		return s.get(ctx, id)
+	}
+	return Booth{}, ErrNotFound
 }
 
 func (s fakeStore) CreateBooth(ctx context.Context, token string, in BoothInput) (Booth, error) {

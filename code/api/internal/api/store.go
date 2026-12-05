@@ -42,6 +42,7 @@ func (b Booth) Admin() AdminBooth {
 // Store supplies booth data to the API. ListBooths returns booths ordered by ID.
 type Store interface {
 	ListBooths(ctx context.Context) ([]Booth, error)
+	GetBooth(ctx context.Context, id int64) (Booth, error)
 	CreateBooth(ctx context.Context, token string, in BoothInput) (Booth, error)
 	UpdateBooth(ctx context.Context, id int64, in BoothInput) (Booth, error)
 	DeleteBooth(ctx context.Context, id int64) error

@@ -27,7 +27,7 @@ func participantRequest(router http.Handler, match string) *httptest.ResponseRec
 
 func TestParticipantBooths(t *testing.T) {
 	booths := []Booth{{ID: 1, Token: "secret", TokenHash: "hash", Question: "Question", AcceptedAnswers: []string{"yes"}, Flag: "CTF{yes}", Presentation: "flag"}}
-	router := NewRouter(fakeStore{list: func(context.Context) ([]Booth, error) { return booths, nil }}, "")
+	router := NewRouter(fakeStore{list: func(context.Context) ([]Booth, error) { return booths, nil }}, "", "", allowAll{})
 	first := participantRequest(router, "")
 	require.Equal(t, http.StatusOK, first.Code)
 	var body []map[string]any
@@ -59,7 +59,7 @@ func TestParticipantBoothsEmptyAndErrors(t *testing.T) {
 		{"panic", func(context.Context) ([]Booth, error) { panic("boom") }, http.StatusInternalServerError},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			rec := participantRequest(NewRouter(fakeStore{list: tt.list}, ""), "")
+			rec := participantRequest(NewRouter(fakeStore{list: tt.list}, "", "", allowAll{}), "")
 			assert.Equal(t, tt.want, rec.Code)
 			if tt.want == http.StatusOK {
 				assert.JSONEq(t, `[]`, rec.Body.String())
@@ -76,7 +76,7 @@ func TestParticipantDeviceID(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/booths", nil)
 		req.Header.Set(DeviceIDHeader, id)
 		rec := httptest.NewRecorder()
-		NewRouter(fakeStore{}, "").ServeHTTP(rec, req)
+		NewRouter(fakeStore{}, "", "", allowAll{}).ServeHTTP(rec, req)
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 		assert.Contains(t, rec.Body.String(), `"error":"invalid_request"`)
 	}

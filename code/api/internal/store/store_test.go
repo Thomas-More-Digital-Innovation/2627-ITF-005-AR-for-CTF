@@ -114,6 +114,19 @@ func TestStoreCreateAndUpdate(t *testing.T) {
 	assert.True(t, later)
 }
 
+func TestStoreGetBooth(t *testing.T) {
+	pool, _, _ := testPool(t)
+	ctx := context.Background()
+	store := New(pool)
+	created, err := store.CreateBooth(ctx, "token_get", input("Get?"))
+	require.NoError(t, err)
+	got, err := store.GetBooth(ctx, created.ID)
+	require.NoError(t, err)
+	assert.Equal(t, created, got)
+	_, err = store.GetBooth(ctx, created.ID+1)
+	assert.ErrorIs(t, err, api.ErrNotFound)
+}
+
 func TestStoreListOrderAndDelete(t *testing.T) {
 	pool, _, _ := testPool(t)
 	ctx := context.Background()

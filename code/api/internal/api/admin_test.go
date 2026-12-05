@@ -26,7 +26,7 @@ func adminRequest(router http.Handler, method, path, authorization, body string)
 }
 
 func TestAdminAuthOnEveryRoute(t *testing.T) {
-	router := NewRouter(fakeStore{}, "secret")
+	router := NewRouter(fakeStore{}, "secret", "", allowAll{})
 	for _, route := range []struct{ method, path, body string }{
 		{http.MethodGet, "/admin/booths", ""},
 		{http.MethodPost, "/admin/booths", validBoothJSON},
@@ -42,7 +42,7 @@ func TestAdminAuthOnEveryRoute(t *testing.T) {
 		rec := adminRequest(router, route.method, route.path, "Bearer secret", route.body)
 		assert.NotEqual(t, http.StatusUnauthorized, rec.Code)
 	}
-	rec := adminRequest(NewRouter(fakeStore{}, ""), http.MethodGet, "/admin/booths", "Bearer secret", "")
+	rec := adminRequest(NewRouter(fakeStore{}, "", "", allowAll{}), http.MethodGet, "/admin/booths", "Bearer secret", "")
 	assert.Equal(t, http.StatusNotFound, rec.Code)
 	assert.Contains(t, rec.Body.String(), `"error":"not_found"`)
 	rec = adminRequest(router, http.MethodGet, "/admin/unknown", "Bearer secret", "")
@@ -52,7 +52,7 @@ func TestAdminAuthOnEveryRoute(t *testing.T) {
 
 func TestAdminList(t *testing.T) {
 	booth := Booth{ID: 1, Token: "secret", Question: "Question", AcceptedAnswers: nil, Flag: "CTF{yes}", Presentation: "flag"}
-	router := NewRouter(fakeStore{list: func(context.Context) ([]Booth, error) { return []Booth{booth}, nil }}, "secret")
+	router := NewRouter(fakeStore{list: func(context.Context) ([]Booth, error) { return []Booth{booth}, nil }}, "secret", "", allowAll{})
 	rec := adminRequest(router, http.MethodGet, "/admin/booths", "Bearer secret", "")
 	require.Equal(t, http.StatusOK, rec.Code)
 	var body []AdminBooth
@@ -60,7 +60,7 @@ func TestAdminList(t *testing.T) {
 	require.Len(t, body, 1)
 	assert.Equal(t, "arctf://b/secret", body[0].Payload)
 	assert.Equal(t, []string{}, body[0].AcceptedAnswers)
-	empty := adminRequest(NewRouter(fakeStore{}, "secret"), http.MethodGet, "/admin/booths", "Bearer secret", "")
+	empty := adminRequest(NewRouter(fakeStore{}, "secret", "", allowAll{}), http.MethodGet, "/admin/booths", "Bearer secret", "")
 	assert.JSONEq(t, `[]`, empty.Body.String())
 }
 
@@ -76,7 +76,7 @@ func TestAdminCreateAndUpdate(t *testing.T) {
 			return Booth{ID: id, Token: "existing", Question: in.Question, AcceptedAnswers: in.AcceptedAnswers, Flag: in.Flag, Presentation: in.Presentation}, nil
 		},
 	}
-	router := NewRouter(store, "secret")
+	router := NewRouter(store, "secret", "", allowAll{})
 	created := adminRequest(router, http.MethodPost, "/admin/booths", "Bearer secret", validBoothJSON)
 	require.Equal(t, http.StatusCreated, created.Code)
 	assert.Len(t, createdToken, 22)
@@ -94,7 +94,7 @@ func TestAdminDelete(t *testing.T) {
 		assert.Equal(t, int64(1), id)
 		called = true
 		return nil
-	}}, "secret")
+	}}, "secret", "", allowAll{})
 	rec := adminRequest(router, http.MethodDelete, "/admin/booths/1", "Bearer secret", "")
 	assert.Equal(t, http.StatusNoContent, rec.Code)
 	assert.Empty(t, rec.Body.String())
@@ -114,7 +114,7 @@ func TestAdminInvalidBodies(t *testing.T) {
 			if method == http.MethodPut {
 				path += "/1"
 			}
-			rec := adminRequest(NewRouter(fakeStore{}, "secret"), method, path, "Bearer secret", body)
+			rec := adminRequest(NewRouter(fakeStore{}, "secret", "", allowAll{}), method, path, "Bearer secret", body)
 			assert.Equal(t, http.StatusBadRequest, rec.Code)
 			assert.Contains(t, rec.Body.String(), `"error":"invalid_request"`)
 		}
@@ -124,7 +124,7 @@ func TestAdminInvalidBodies(t *testing.T) {
 func TestAdminInvalidIDs(t *testing.T) {
 	for _, id := range []string{"abc", "0", "-1", ""} {
 		for _, method := range []string{http.MethodPut, http.MethodDelete} {
-			rec := adminRequest(NewRouter(fakeStore{}, "secret"), method, "/admin/booths/"+id, "Bearer secret", validBoothJSON)
+			rec := adminRequest(NewRouter(fakeStore{}, "secret", "", allowAll{}), method, "/admin/booths/"+id, "Bearer secret", validBoothJSON)
 			assert.Equal(t, http.StatusNotFound, rec.Code)
 			assert.Contains(t, rec.Body.String(), `"error":"not_found"`)
 		}
@@ -138,7 +138,7 @@ func TestAdminStoreErrors(t *testing.T) {
 			delete: func(context.Context, int64) error { return storeErr },
 		}
 		for _, method := range []string{http.MethodPut, http.MethodDelete} {
-			rec := adminRequest(NewRouter(store, "secret"), method, "/admin/booths/1", "Bearer secret", validBoothJSON)
+			rec := adminRequest(NewRouter(store, "secret", "", allowAll{}), method, "/admin/booths/1", "Bearer secret", validBoothJSON)
 			want := http.StatusInternalServerError
 			if errors.Is(storeErr, ErrNotFound) {
 				want = http.StatusNotFound

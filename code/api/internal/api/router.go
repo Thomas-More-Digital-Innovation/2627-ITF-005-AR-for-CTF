@@ -10,12 +10,13 @@ import (
 )
 
 // NewRouter builds the booth API HTTP handler.
-func NewRouter(store Store, adminSecret string) http.Handler {
+func NewRouter(store Store, adminSecret, overrideCode string, limiter Limiter) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		WriteError(w, NotFound)
 	})
 	mux.Handle("GET /booths", requireDeviceID(http.HandlerFunc(listParticipantBooths(store))))
+	mux.Handle("POST /booths/{id}/answers", requireDeviceID(postAnswer(store, overrideCode, limiter)))
 	if adminSecret != "" {
 		admin := http.NewServeMux()
 		admin.HandleFunc("GET /admin/booths", listAdminBooths(store))
