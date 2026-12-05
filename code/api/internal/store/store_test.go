@@ -2,12 +2,9 @@ package store
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
-	"net/url"
-	"os"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -17,53 +14,13 @@ import (
 
 	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/api"
 	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/migrations"
+	"github.com/Thomas-More-Digital-Innovation/2627-ITF-005-AR-for-CTF/code/api/internal/testdb"
 )
 
-func testDatabaseURL(t *testing.T) string {
-	t.Helper()
-	value := os.Getenv("TEST_DATABASE_URL")
-	if value == "" {
-		if os.Getenv("CI") != "" {
-			t.Fatal("TEST_DATABASE_URL is required in CI")
-		}
-		t.Skip("TEST_DATABASE_URL is unset")
-	}
-	return value
-}
-
-func schemaName(t *testing.T) string {
-	t.Helper()
-	var suffix [8]byte
-	_, err := rand.Read(suffix[:])
-	require.NoError(t, err)
-	return "test_" + hex.EncodeToString(suffix[:])
-}
-
-func withSearchPath(t *testing.T, rawURL, schema string) string {
-	t.Helper()
-	parsed, err := url.Parse(rawURL)
-	require.NoError(t, err)
-	query := parsed.Query()
-	query.Set("search_path", schema)
-	parsed.RawQuery = query.Encode()
-	return parsed.String()
-}
-
-func testPool(t *testing.T) (*pgxpool.Pool, *pgxpool.Pool, string) {
+func testPool(t *testing.T) (*pgxpool.Pool, string) {
 	t.Helper()
 	ctx := context.Background()
-	baseURL := testDatabaseURL(t)
-	admin, err := pgxpool.New(ctx, baseURL)
-	require.NoError(t, err)
-	t.Cleanup(admin.Close)
-	schema := schemaName(t)
-	_, err = admin.Exec(ctx, `CREATE SCHEMA `+schema)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		_, dropErr := admin.Exec(ctx, `DROP SCHEMA `+schema+` CASCADE`)
-		assert.NoError(t, dropErr)
-	})
-	isolatedURL := withSearchPath(t, baseURL, schema)
+	isolatedURL, schema := testdb.URL(t)
 	conn, err := sql.Open("pgx", isolatedURL)
 	require.NoError(t, err)
 	require.NoError(t, migrations.Up(ctx, conn))
@@ -77,7 +34,7 @@ func testPool(t *testing.T) (*pgxpool.Pool, *pgxpool.Pool, string) {
 	pool, err := pgxpool.New(ctx, isolatedURL)
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
-	return pool, admin, schema
+	return pool, schema
 }
 
 func input(question string) api.BoothInput {
@@ -88,7 +45,7 @@ func input(question string) api.BoothInput {
 }
 
 func TestStoreCreateAndUpdate(t *testing.T) {
-	pool, _, _ := testPool(t)
+	pool, _ := testPool(t)
 	ctx := context.Background()
 	store := New(pool)
 	created, err := store.CreateBooth(ctx, "token_one", input("First?"))
@@ -115,7 +72,7 @@ func TestStoreCreateAndUpdate(t *testing.T) {
 }
 
 func TestStoreGetBooth(t *testing.T) {
-	pool, _, _ := testPool(t)
+	pool, _ := testPool(t)
 	ctx := context.Background()
 	store := New(pool)
 	created, err := store.CreateBooth(ctx, "token_get", input("Get?"))
@@ -128,7 +85,7 @@ func TestStoreGetBooth(t *testing.T) {
 }
 
 func TestStoreListOrderAndDelete(t *testing.T) {
-	pool, _, _ := testPool(t)
+	pool, _ := testPool(t)
 	ctx := context.Background()
 	store := New(pool)
 	first, err := store.CreateBooth(ctx, "first", input("First?"))
@@ -150,7 +107,7 @@ func TestStoreListOrderAndDelete(t *testing.T) {
 }
 
 func TestStoreRejectsInvalidRows(t *testing.T) {
-	pool, _, _ := testPool(t)
+	pool, _ := testPool(t)
 	ctx := context.Background()
 	store := New(pool)
 	_, err := store.CreateBooth(ctx, "duplicate", input("Valid?"))
@@ -172,12 +129,13 @@ func TestStoreRejectsInvalidRows(t *testing.T) {
 }
 
 func TestMigrationIsolation(t *testing.T) {
-	baseURL := testDatabaseURL(t)
+	// why: any connection works here, tables are schema-qualified below
+	adminURL, _ := testdb.URL(t)
 	ctx := context.Background()
-	admin, err := pgxpool.New(ctx, baseURL)
+	admin, err := pgxpool.New(ctx, adminURL)
 	require.NoError(t, err)
 	defer admin.Close()
-	marker := schemaName(t)
+	marker := testdb.RandomName(t)
 	_, err = admin.Exec(ctx, `CREATE TABLE public.`+marker+` (value integer)`)
 	require.NoError(t, err)
 	defer func() {
@@ -186,7 +144,7 @@ func TestMigrationIsolation(t *testing.T) {
 	}()
 	var schema string
 	t.Run("isolated", func(t *testing.T) {
-		pool, _, name := testPool(t)
+		pool, name := testPool(t)
 		schema = name
 		var exists bool
 		require.NoError(t, pool.QueryRow(ctx, `SELECT to_regclass('booths') IS NOT NULL`).Scan(&exists))
