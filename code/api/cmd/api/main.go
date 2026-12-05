@@ -24,6 +24,9 @@ const (
 	readTimeout       = 10 * time.Second
 	writeTimeout      = 10 * time.Second
 	idleTimeout       = 60 * time.Second
+
+	answerLimit  = 3
+	answerWindow = time.Minute
 )
 
 func main() {
@@ -54,8 +57,9 @@ func run() error {
 		return fmt.Errorf("open booth database: %w", err)
 	}
 	defer pool.Close()
+	limiter := api.NewWindowLimiter(answerLimit, answerWindow, time.Now)
 	srv := &http.Server{
-		Addr: cfg.Addr, Handler: api.NewRouter(store.New(pool), cfg.AdminSecret),
+		Addr: cfg.Addr, Handler: api.NewRouter(store.New(pool), cfg.AdminSecret, cfg.StaffOverrideCode, limiter),
 		ReadHeaderTimeout: readHeaderTimeout, ReadTimeout: readTimeout,
 		WriteTimeout: writeTimeout, IdleTimeout: idleTimeout,
 	}

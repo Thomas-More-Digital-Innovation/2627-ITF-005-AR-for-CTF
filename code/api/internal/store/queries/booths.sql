@@ -1,6 +1,9 @@
 -- name: ListBooths :many
 SELECT * FROM booths ORDER BY id;
 
+-- name: GetBooth :one
+SELECT * FROM booths WHERE id = $1;
+
 -- name: CreateBooth :one
 INSERT INTO booths (token, question, accepted_answers, flag, presentation)
 VALUES ($1, $2, $3, $4, $5)

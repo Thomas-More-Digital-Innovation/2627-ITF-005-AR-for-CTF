@@ -27,7 +27,7 @@ func TestRouterCatchAll(t *testing.T) {
 			req := httptest.NewRequest(tt.method, tt.path, nil)
 			req.Header.Set("Authorization", tt.authorization)
 			rec := httptest.NewRecorder()
-			NewRouter(fakeStore{}, tt.secret).ServeHTTP(rec, req)
+			NewRouter(fakeStore{}, tt.secret, "", allowAll{}).ServeHTTP(rec, req)
 			assert.Equal(t, tt.status, rec.Code)
 			assert.JSONEq(t, `{"error":"`+string(tt.code)+`","message":"`+errorInfos[tt.code].message+`"}`, rec.Body.String())
 		})

@@ -36,6 +36,18 @@ func (s *Store) ListBooths(ctx context.Context) ([]api.Booth, error) {
 	return booths, nil
 }
 
+// GetBooth returns one booth by ID.
+func (s *Store) GetBooth(ctx context.Context, id int64) (api.Booth, error) {
+	row, err := s.queries.GetBooth(ctx, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return api.Booth{}, api.ErrNotFound
+	}
+	if err != nil {
+		return api.Booth{}, fmt.Errorf("get booth: %w", err)
+	}
+	return mapBooth(row), nil
+}
+
 // CreateBooth inserts a booth and returns its database-computed fields.
 func (s *Store) CreateBooth(ctx context.Context, token string, in api.BoothInput) (api.Booth, error) {
 	row, err := s.queries.CreateBooth(ctx, db.CreateBoothParams{
