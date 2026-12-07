@@ -10,11 +10,15 @@ default:
 dev:
     docker compose -f ../docker-compose.dev.yml up --build
 
+# Print the dev PostgreSQL URL (its host port is random)
+db-url:
+    @echo "postgres://postgres:postgres@$(docker compose -f ../docker-compose.dev.yml port postgres 5432)/arctf?sslmode=disable"
+
 # Download dependencies
 sync:
     go mod download
 
-# Run the server (:8000)
+# Run the server (:8000); needs DATABASE_URL, e.g. `DATABASE_URL=$(just db-url) just run`
 run:
     go run ./cmd/api
 
