@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:ar_ctf/features/scan/data/models/booth.dart';
 import 'package:ar_ctf/features/scan/data/models/tracked_code.dart';
 import 'package:ar_ctf/features/scan/data/repositories/qr_tracking_repository.dart';
+import 'package:ar_ctf/features/scan/presentation/view_models/booths_view_model.dart';
 import 'package:flutter/painting.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -45,6 +47,28 @@ class ScanViewModel extends _$ScanViewModel {
   MobileScannerController get controller =>
       ref.read(qrTrackingRepositoryProvider).controller;
 }
+
+/// A code in view that belongs to a booth of the event, with the scan token
+/// that proves it was seen.
+typedef BoothInView = ({Booth booth, String token, TrackedCode code});
+
+/// The codes in view that belong to the event. Other codes are ignored
+/// (technical direction, "QR payload and print").
+@riverpod
+List<BoothInView> boothsInView(Ref ref) => boothsIn(
+  ref.watch(scanViewModelProvider),
+  ref.watch(boothsViewModelProvider).value ?? const {},
+);
+
+List<BoothInView> boothsIn(
+  Map<String, TrackedCode> codes,
+  Map<String, Booth> booths,
+) => [
+  for (final MapEntry(key: payload, value: code) in codes.entries)
+    if (scanToken(payload) case final token?)
+      if (booths[tokenHash(token)] case final booth?)
+        (booth: booth, token: token, code: code),
+];
 
 Map<String, TrackedCode> dropLost(
   Map<String, TrackedCode> codes,

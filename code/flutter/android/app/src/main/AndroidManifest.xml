@@ -1,5 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- why: the API is plain HTTP on the venue network (technical direction,
+         "Deployment"), which Android blocks by default -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="ar_ctf"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
