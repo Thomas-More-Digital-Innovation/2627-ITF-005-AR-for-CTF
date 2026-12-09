@@ -101,7 +101,7 @@ Not used, do not introduce: Unity, Vuforia, Firebase, Cloud Anchors / VPS, BLE b
 
 - Language: English for code, comments, docs and commits.
 - Commits: Conventional Commits with a scope, as in the existing history: `chore(flutter): …`, `feat(api): …`, `chore(just): …`, `spec(001): …`, `ci: …`. One logical change per commit.
-- Specs: `documents/spec/NNN-short-name.md`, numbered in order. Do not leave open questions in a spec; put decisions in it.
+- Specs: `documents/spec/NNN-short-name.md`, numbered in order, titled `# SPEC-NNN: <title>`. Structure follows the `spec` skill (YAML frontmatter, fixed sections); only the path, the 3-digit number and the `SPEC-` title prefix differ. Do not leave open questions in a spec; put decisions in it. Do not read specs with `status: done` unless the task links them or a spec's `depends`/`supersedes` lists them.
 - Secrets: `.env` files are gitignored; commit only `.env.example`.
 - Dependencies: pin versions, and verify plugin APIs against the package source or docs before using them. Flutter AR plugins in particular are poorly documented and change between forks; do not rely on remembered APIs.
 - Development happens on Linux (Debian). Do not add tooling that requires Windows or macOS.
