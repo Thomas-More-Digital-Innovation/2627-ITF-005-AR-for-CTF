@@ -272,8 +272,8 @@ One `docker-compose` setup: the Go API and PostgreSQL. On event day it runs on a
 
 Two compose files in `code/` (run compose from there; variables come from `code/.env`, see `code/.env.example`):
 
-- `docker-compose.dev.yml` (development): PostgreSQL on `127.0.0.1:5432` and the API in watch mode (`air`, `code/api/Dockerfile.dev`) with the source bind-mounted, so teammates without a Go toolchain get live reload. The API is published on all interfaces so a phone on the same network can reach it.
-- `docker-compose.yml` (production, standalone; the default file, so a plain `docker compose` command is production): the compiled static binary in a distroless non-root image (`code/api/Dockerfile`), PostgreSQL with no published port and data in the named volume `pgdata` mounted at `/var/lib/postgresql` (mounting `.../data` silently loses data on recreate). `POSTGRES_PASSWORD` is required.
+- `docker-compose.dev.yml` (development): PostgreSQL on a random `127.0.0.1` port (`just api db-url` prints the URL, so another local PostgreSQL on 5432 does not clash) and the API in watch mode (`air`, `code/api/Dockerfile.dev`) with the source bind-mounted, so teammates without a Go toolchain get live reload. The API is published on all interfaces so a phone on the same network can reach it.
+- `docker-compose.yml` (production, standalone; the default file, so a plain `docker compose` command is production): the compiled static binary in a distroless non-root image (`code/api/Dockerfile`), PostgreSQL with no published port, only on the internal compose network `db` (no internet access), and data in the named volume `pgdata` mounted at `/var/lib/postgresql` (mounting `.../data` silently loses data on recreate). `POSTGRES_PASSWORD` is required.
 
 TLS: none. The API is served over plain HTTP on the venue network, which exposes answers, flags and, while it is set, the admin secret. Accepted: the stakes are CTF points, and admin routes are mounted only during setup. How the app finds the server stays an open point (see Out of scope).
 
