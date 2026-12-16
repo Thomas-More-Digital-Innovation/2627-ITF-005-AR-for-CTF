@@ -1,6 +1,12 @@
-# SPEC-006: API Deployment
+---
+status: done
+pr: [22]
+depends: [004, 005]
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#22)
+# SPEC-006: API Deployment
 
 Builds on [SPEC-005](005-api-storage.md), which gives the API a database and a development `code/docker-compose.yml` (renamed `docker-compose.dev.yml` here) with a `postgres` service, and on [SPEC-004](004-go-ci.md). The deployment decision is in the [Technical Direction](../technical-direction.md), section "Deployment".
 

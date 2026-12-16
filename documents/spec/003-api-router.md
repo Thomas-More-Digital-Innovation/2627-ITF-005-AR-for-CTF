@@ -1,6 +1,12 @@
-# SPEC-003: API Router
+---
+status: done
+pr: [13]
+depends: [002]
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#13)
+# SPEC-003: API Router
 
 Builds on [SPEC-002](002-api.md), the contract this router serves. The stack rules (plain `net/http`, middleware as `func(http.Handler) http.Handler`) come from the [Technical Direction](../technical-direction.md) and `AGENTS.md`.
 

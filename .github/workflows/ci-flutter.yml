@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   ci:
-    uses: dotactions/flutter/.github/workflows/ci.yml@e71668d22ecbf7226725cd46dba0f7b56db25980 # v0.4.1
+    uses: dotactions/flutter/.github/workflows/ci.yml@916821837c89b9ae939b8aad540ac4dd122b0c88 # v0.5.0
     with:
       working-directory: code/flutter
       pr-targets: '["android-apk"]'

@@ -1,6 +1,12 @@
-# SPEC-009: App Participant Flow
+---
+status: approved
+pr: []
+depends: [002]
+supersedes: []
+superseded_by: []
+---
 
-Status: approved
+# SPEC-009: App Participant Flow
 
 Builds on [SPEC-002](002-api.md) (participant endpoints) and the [Technical Direction](../technical-direction.md) ([Question and answer](../technical-direction.md#question-and-answer), [Offline tolerance](../technical-direction.md#offline-tolerance), [QR payload and print](../technical-direction.md#qr-payload-and-print), [Rate limit](../technical-direction.md#rate-limit)). The app could track QR codes but knew nothing about the API; this spec connects the two for participants.
 

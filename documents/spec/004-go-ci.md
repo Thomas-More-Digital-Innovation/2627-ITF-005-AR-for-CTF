@@ -1,6 +1,12 @@
-# SPEC-004: Go CI
+---
+status: done
+pr: [14]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#14)
+# SPEC-004: Go CI
 
 Follows the pattern of `.github/workflows/ci-flutter.yml`. The quality gate it enforces is in `AGENTS.md`.
 

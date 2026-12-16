@@ -1,6 +1,12 @@
-# SPEC-005: API Storage
+---
+status: done
+pr: [19]
+depends: [002, 003, 004]
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#19)
+# SPEC-005: API Storage
 
 Builds on [SPEC-002](002-api.md) (data model, configuration), [SPEC-003](003-api-router.md) (the `Store` interface implemented here) and [SPEC-004](004-go-ci.md) (the workflow extended here). The tool choices are in the [Technical Direction](../technical-direction.md), section "Database access".
 

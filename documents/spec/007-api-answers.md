@@ -1,6 +1,12 @@
-# SPEC-007: API Answer Endpoint
+---
+status: done
+pr: [25]
+depends: [002, 003, 005]
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#25)
+# SPEC-007: API Answer Endpoint
 
 Builds on [SPEC-002](002-api.md) (contract: `POST /booths/{id}/answers`, rate limit, error codes), [SPEC-003](003-api-router.md) (router, `Store` interface) and [SPEC-005](005-api-storage.md) (PostgreSQL store; `GetBooth` and the answer endpoint were deferred to this spec). The answer check and rate limit rationale are in the [Technical Direction](../technical-direction.md#answer-check).
 

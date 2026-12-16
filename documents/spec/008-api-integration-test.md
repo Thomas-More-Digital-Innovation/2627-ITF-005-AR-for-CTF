@@ -1,6 +1,12 @@
-# SPEC-008: API Integration Test
+---
+status: approved
+pr: []
+depends: [002, 005, 007]
+supersedes: []
+superseded_by: []
+---
 
-Status: approved
+# SPEC-008: API Integration Test
 
 Builds on [SPEC-002](002-api.md) (contract), [SPEC-005](005-api-storage.md) (PostgreSQL store, isolated test schemas) and [SPEC-007](007-api-answers.md) (answer endpoint, rate limit, staff override). No contract or decision changes; this spec only adds a test and the refactor it needs.
 
