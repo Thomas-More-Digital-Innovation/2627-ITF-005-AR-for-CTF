@@ -28,10 +28,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dotactions/go/setup@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+      - uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
         with:
           working-directory: code/api
-      - uses: dotactions/go/lint@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+      - uses: dotactions/go/lint@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
         with:
           working-directory: code/api
       - uses: sqlc-dev/setup-sqlc@bac53b7fb28c039a6c7f5736fd1e89744021bdd6 # v5.0.0
@@ -63,10 +63,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dotactions/go/setup@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+      - uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
         with:
           working-directory: code/api
-      - uses: dotactions/go/test@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+      - uses: dotactions/go/test@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
         with:
           working-directory: code/api
 
