@@ -16,9 +16,9 @@ analyze:
 test:
     flutter test
 
-# mode: debug | profile | release
-run mode="debug":
-    flutter run --{{ mode }}
+# mode: debug | profile | release; e.g. `just flutter run debug --dart-define=API_URL=http://192.168.1.10:8000`
+run mode="debug" *args:
+    flutter run --{{ mode }} {{ args }}
 
 devices:
     flutter devices

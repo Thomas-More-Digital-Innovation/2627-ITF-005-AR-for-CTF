@@ -5,8 +5,12 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: arctf
+    # why: a random host port, so another PostgreSQL on 5432 does not block
+    # startup; `just api db-url` prints it. Docker publishes ports only from a
+    # non-internal network, so postgres also joins `default` for this
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1::5432"
+    networks: [db, default]
     volumes:
       - pgdata_dev:/var/lib/postgresql
     healthcheck:
@@ -25,13 +29,18 @@ services:
       ADMIN_SECRET: ${ADMIN_SECRET:-}
       STAFF_OVERRIDE_CODE: ${STAFF_OVERRIDE_CODE:-}
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
+    networks: [db, default]
     volumes:
       - ./api:/app
       - go_cache:/cache
     depends_on:
       postgres:
         condition: service_healthy
+
+networks:
+  db:
+    internal: true
 
 volumes:
   pgdata_dev:
