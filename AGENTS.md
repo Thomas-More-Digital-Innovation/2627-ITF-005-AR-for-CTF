@@ -37,7 +37,8 @@ Run the whole stack from `code/`: `docker compose -f docker-compose.dev.yml up` 
 Each module also works on its own from its directory (`cd code/api && just run`).
 
 For API integration tests, start PostgreSQL with `docker compose -f code/docker-compose.dev.yml up -d --wait postgres`.
-Then run `cd code/api && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/arctf?sslmode=disable just test`.
+Its host port is random (so another PostgreSQL on 5432 does not clash); `just api db-url` prints the URL.
+Then run `cd code/api && TEST_DATABASE_URL=$(just db-url) just test`.
 
 ## Quality gate
 

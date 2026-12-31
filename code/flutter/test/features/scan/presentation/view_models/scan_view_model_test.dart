@@ -1,3 +1,4 @@
+import 'package:ar_ctf/features/scan/data/models/booth.dart';
 import 'package:ar_ctf/features/scan/data/models/tracked_code.dart';
 import 'package:ar_ctf/features/scan/presentation/view_models/scan_view_model.dart';
 import 'package:flutter/painting.dart';
@@ -109,6 +110,23 @@ void main() {
 
     test('keeps the previous state when no time has passed', () {
       expect(oneEuro(start, const Offset(150, 50), Duration.zero), start);
+    });
+  });
+
+  group('boothsIn', () {
+    test('keeps only codes whose token hash is a cached booth', () {
+      final booth = Booth(
+        id: 1,
+        tokenHash: tokenHash('tok'),
+        question: 'Q?',
+        presentation: 'flag',
+      );
+      final code = seen(1)['a']!;
+      final inView = boothsIn(
+        {'arctf://b/tok': code, 'arctf://b/other': code, 'https://x': code},
+        {booth.tokenHash: booth},
+      );
+      expect(inView, [(booth: booth, token: 'tok', code: code)]);
     });
   });
 }

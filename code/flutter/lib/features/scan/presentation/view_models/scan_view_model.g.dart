@@ -66,3 +66,58 @@ abstract class _$ScanViewModel extends $Notifier<Map<String, TrackedCode>> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The codes in view that belong to the event. Other codes are ignored
+/// (technical direction, "QR payload and print").
+
+@ProviderFor(boothsInView)
+final boothsInViewProvider = BoothsInViewProvider._();
+
+/// The codes in view that belong to the event. Other codes are ignored
+/// (technical direction, "QR payload and print").
+
+final class BoothsInViewProvider
+    extends
+        $FunctionalProvider<
+          List<BoothInView>,
+          List<BoothInView>,
+          List<BoothInView>
+        >
+    with $Provider<List<BoothInView>> {
+  /// The codes in view that belong to the event. Other codes are ignored
+  /// (technical direction, "QR payload and print").
+  BoothsInViewProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'boothsInViewProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$boothsInViewHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<BoothInView>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<BoothInView> create(Ref ref) {
+    return boothsInView(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<BoothInView> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<BoothInView>>(value),
+    );
+  }
+}
+
+String _$boothsInViewHash() => r'bfc08dc14169606820fad124233318a6350ded96';

@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Draws the flag of the technical direction, "Recommended: marker-based AR"
-/// step 6, on every tracked code: a shadow lying on the paper and a flag
-/// standing upright on the screen, its foot on the code's centre.
+/// step 6, on every tracked booth code: a shadow lying on the paper and a
+/// flag standing upright on the screen, its foot on the code's centre.
+/// Tapping the flag calls [onFlagTap].
 ///
 /// why: codes seen but not yet tracked get a thin outline, to tell missed
 /// detections apart from codes the tracking filter still holds back.
 class TrackedCodesOverlay extends ConsumerWidget {
-  const new({required this.size, super.key});
+  const new({required this.size, required this.onFlagTap, super.key});
 
   static const _flagScale = 1.5;
 
@@ -23,11 +24,12 @@ class TrackedCodesOverlay extends ConsumerWidget {
   static const _shadowOpacity = 0.4;
 
   final Size size;
+  final ValueChanged<BoothInView> onFlagTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
-    final codes = ref.watch(scanViewModelProvider).values.toList();
+    final booths = ref.watch(boothsInViewProvider);
     final toUnitSquare = Matrix4.diagonal3Values(
       1 / _shadowBox,
       1 / _shadowBox,
@@ -38,13 +40,13 @@ class TrackedCodesOverlay extends ConsumerWidget {
         CustomPaint(
           size: size,
           painter: _OutlinePainter(
-            codes: codes,
+            codes: [for (final b in booths) b.code],
             trackedColor: colors.primary,
             pendingColor: colors.tertiary,
           ),
         ),
-        for (final code in codes)
-          if (code.isTracked)
+        for (final booth in booths)
+          if (booth.code case final code when code.isTracked)
             if (code.homographyIn(size) case final homography?) ...[
               Positioned(
                 left: 0,
@@ -74,6 +76,7 @@ class TrackedCodesOverlay extends ConsumerWidget {
                 ),
                 flagSize: code.sideIn(size) * _flagScale,
                 color: colors.primary,
+                onTap: () => onFlagTap(booth),
               ),
             ],
       ],
@@ -82,11 +85,17 @@ class TrackedCodesOverlay extends ConsumerWidget {
 }
 
 class _StandingFlag extends StatelessWidget {
-  const new({required this.foot, required this.flagSize, required this.color});
+  const new({
+    required this.foot,
+    required this.flagSize,
+    required this.color,
+    required this.onTap,
+  });
 
   final Offset foot;
   final double flagSize;
   final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +103,10 @@ class _StandingFlag extends StatelessWidget {
     return Positioned(
       left: topLeft.dx,
       top: topLeft.dy,
-      child: Icon(Icons.flag, size: flagSize, color: color),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Icon(Icons.flag, size: flagSize, color: color),
+      ),
     );
   }
 }
